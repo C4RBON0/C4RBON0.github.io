@@ -1,0 +1,540 @@
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+
+:root {
+  --paper: #f7f5ef;
+  --surface: #fffdf8;
+  --ink: #1c1b19;
+  --muted: #6b6862;
+  --border: #ded9cf;
+  --accent: #1f5c4d;
+  --accent-dark: #174a3e;
+  --accent-soft: #e4ece8;
+
+  --font-serif: Georgia, "Iowan Old Style", Palatino, serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --max-width: 1100px;
+  --prose-width: 68ch;
+  --radius: 8px;
+  --shadow: 0 18px 40px -28px rgba(28, 27, 25, 0.5);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.6em;
+}
+
+h1 {
+  font-size: clamp(2.1rem, 5vw, 3.25rem);
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+ul {
+  padding-left: 1.2rem;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Skip link
+   ========================================================================== */
+
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--border);
+  background: rgba(247, 245, 239, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.header-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.brand {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.nav a {
+  padding: 0.2rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--ink);
+}
+
+.nav a[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Landing hero
+   ========================================================================== */
+
+.hero {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 4.5rem;
+}
+
+.hero-intro {
+  max-width: 60ch;
+  margin: 0 auto 2.5rem;
+  text-align: center;
+}
+
+.hero-intro h1 {
+  margin-bottom: 0.25em;
+}
+
+.tagline {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.button:hover {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--accent);
+}
+
+.button--ghost:hover {
+  background: var(--accent-soft);
+}
+
+/* Cards on the left, DNA in the middle, cards on the right. */
+.hero-showcase {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+  align-items: center;
+  gap: 2rem;
+}
+
+.hero-cards-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.hero-cards-col--left {
+  align-items: flex-end;
+}
+
+.hero-cards-col--right {
+  align-items: flex-start;
+}
+
+.hero-cards-col .project-card {
+  width: 100%;
+  max-width: 290px;
+}
+
+/* Floating card */
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  animation: float 7s ease-in-out infinite;
+}
+
+.project-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 22px 44px -26px rgba(28, 27, 25, 0.55);
+}
+
+.project-card__name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.project-card__blurb {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.project-card__stack {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.hero-cards-col--left .project-card {
+  animation-delay: -1.5s;
+}
+
+.hero-cards-col--right .project-card:nth-child(1) {
+  animation-delay: -3s;
+}
+
+.hero-cards-col--right .project-card:nth-child(2) {
+  animation-delay: -4.5s;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+/* ==========================================================================
+   DNA (positions and depth are set by dna.js)
+   ========================================================================== */
+
+.dna {
+  position: relative;
+  width: 280px;
+  height: 540px;
+  margin: 0 auto;
+}
+
+.dna-char {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1;
+  opacity: var(--fade, 1);
+  z-index: var(--z, 0);
+  transform: translate(calc(-50% + var(--x, 0px)), var(--y, 0px))
+    scale(var(--scale, 1));
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   Interior pages
+   ========================================================================== */
+
+.page {
+  max-width: var(--prose-width);
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 5rem;
+}
+
+.page--wide {
+  max-width: 820px;
+}
+
+.page > h1 {
+  margin-bottom: 0.4em;
+}
+
+.lead {
+  margin-bottom: 2rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* Experience timeline */
+.timeline {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+}
+
+.timeline > li {
+  position: relative;
+  padding: 0 0 2.5rem 1.75rem;
+  border-left: 2px solid var(--border);
+}
+
+.timeline > li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--paper);
+}
+
+.timeline h2 {
+  margin-bottom: 0.15em;
+  font-size: 1.2rem;
+}
+
+.meta {
+  margin-bottom: 0.75em;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.timeline ul {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Projects */
+.project-list {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.project {
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  scroll-margin-top: 5.5rem;
+}
+
+.project h2 {
+  margin-bottom: 0.2em;
+}
+
+.project-stack {
+  margin-bottom: 1em;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.project p:last-child {
+  margin-bottom: 0;
+}
+
+/* Contact */
+.contact-list {
+  display: grid;
+  gap: 0;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.contact-label {
+  min-width: 6rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.site-footer {
+  padding: 2rem 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  .hero {
+    padding-top: 2.5rem;
+  }
+
+  .hero-showcase {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .dna {
+    order: -1;
+  }
+
+  .hero-cards-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .hero-cards-col--left,
+  .hero-cards-col--right {
+    align-items: stretch;
+  }
+
+  .hero-cards-col .project-card {
+    max-width: none;
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .project-card {
+    animation: none;
+  }
+}

@@ -1,1 +1,78 @@
-<p>Software Engineer and Bioinformatics Engineer</p>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Ángel Cervera Ronda — Software &amp; Bioinformatics Engineer</title>
+    <meta
+      name="description"
+      content="Portfolio of Ángel Cervera Ronda, software engineer and bioinformatics engineer. Featured projects, experience, and contact."
+    />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="dna.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html">Home</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="about.html">About</a>
+          <a href="experience.html">Experience</a>
+          <a href="projects.html">Projects</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="home" class="hero">
+        <div class="hero-intro">
+          <h2>Ángel Cervera Ronda</h2>
+          <p class="tagline">Software and Bioinformatics Engineer</p>
+          <p class="hero-actions">
+            <a class="button" href="projects.html">View projects</a>
+            <a class="button button--ghost" href="about.html">About me</a>
+          </p>
+        </div>
+
+        <div id="hero-cards" class="hero-showcase">
+          <div class="hero-cards-col hero-cards-col--left">
+            <a class="project-card" href="projects.html#project-1">
+              <span class="project-card__name">Project 0</span>
+              <span class="project-card__blurb">Quick info</span>
+              <span class="project-card__stack">Stack 0 · Stack 1</span>
+            </a>
+          </div>
+
+          <div id="dna" class="dna" aria-hidden="true"></div>
+
+          <div class="hero-cards-col hero-cards-col--right">
+            <a class="project-card" href="projects.html#project-2">
+              <span class="project-card__name">Protein Structure Explorer</span>
+              <span class="project-card__blurb"
+                >Interactive viewer for comparing predicted structures.</span
+              >
+              <span class="project-card__stack">Python · PyMOL</span>
+            </a>
+            <a class="project-card" href="projects.html#project-3">
+              <span class="project-card__name">Read Quality Dashboard</span>
+              <span class="project-card__blurb"
+                >A dashboard for spotting problematic sequencing runs
+                early.</span
+              >
+              <span class="project-card__stack">JavaScript · D3</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 Ángel Cervera Ronda. Built with HTML, CSS, and JavaScript.</p>
+    </footer>
+  </body>
+</html>
