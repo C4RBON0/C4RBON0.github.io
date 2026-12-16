@@ -3,39 +3,74 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <title>Ángel Cervera Ronda — Software &amp; Bioinformatics Engineer</title>
     <meta
       name="description"
       content="Portfolio of Ángel Cervera Ronda, software engineer and bioinformatics engineer. Featured projects, experience, and contact."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="theme.js"></script>
+    <link rel="icon" href="assets/favicon2.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <script src="dna.js" defer></script>
+    <script src="main.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="index.html">Home</a>
+        <a class="brand" href="index.html">
+          <span class="brand__monogram" aria-hidden="true">ACR</span>
+          <span class="brand__name">Home</span>
+        </a>
         <nav class="nav" aria-label="Primary">
           <a href="about.html">About</a>
           <a href="experience.html">Experience</a>
           <a href="projects.html">Projects</a>
           <a href="contact.html">Contact</a>
         </nav>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          <svg
+            class="theme-toggle__icon theme-toggle__icon--sun"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            />
+          </svg>
+          <svg
+            class="theme-toggle__icon theme-toggle__icon--moon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          </svg>
+          <span class="theme-toggle__label">Dark</span>
+        </button>
       </div>
     </header>
 
     <main id="main">
       <section id="home" class="hero">
         <div class="hero-intro">
-          <h2>Ángel Cervera Ronda</h2>
-          <p class="tagline">Software Engineer and Bioinformatics MSc</p>
+          <h1 class="mono">
+            <span class="prompt">&gt;</span> <span id="typed"></span
+            ><span class="cursor">_</span>
+          </h1>
           <p class="hero-actions">
             <a class="button" href="projects.html">View projects</a>
             <a class="button button--ghost" href="about.html">About me</a>
@@ -56,17 +91,12 @@
           <div class="hero-cards-col hero-cards-col--right">
             <a class="project-card" href="projects.html#project-2">
               <span class="project-card__name">Project 0</span>
-              <span class="project-card__blurb"></span>
-                <span class="project-card__blurb">Quick info</span>
-              </span>
+              <span class="project-card__blurb">Quick info</span>
               <span class="project-card__stack">Stack 0 · Stack 1</span>
             </a>
             <a class="project-card" href="projects.html#project-3">
               <span class="project-card__name">Project 0</span>
-              <span class="project-card__blurb"
-                >              <span class="project-card__blurb">Quick info</span>
-</span
-              >
+              <span class="project-card__blurb">Quick info</span>
               <span class="project-card__stack">Stack 0 · Stack 1</span>
             </a>
           </div>
