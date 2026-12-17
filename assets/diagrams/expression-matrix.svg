@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400" width="540" height="400" role="img">
+<title>Gene expression matrix, demonstration data</title>
+<g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" fill="#5f6b62" letter-spacing="0.08em">
+<text x="78.0" y="28" text-anchor="middle">S01</text>
+<text x="120.0" y="28" text-anchor="middle">S02</text>
+<text x="162.0" y="28" text-anchor="middle">S03</text>
+<text x="204.0" y="28" text-anchor="middle">S04</text>
+<text x="246.0" y="28" text-anchor="middle">S05</text>
+<text x="288.0" y="28" text-anchor="middle">S06</text>
+<text x="330.0" y="28" text-anchor="middle">S07</text>
+<text x="372.0" y="28" text-anchor="middle">S08</text>
+<text x="414.0" y="28" text-anchor="middle">S09</text>
+<text x="456.0" y="28" text-anchor="middle">S10</text>
+<text x="46" y="64.4" text-anchor="end">G01</text>
+<text x="46" y="106.4" text-anchor="end">G02</text>
+<text x="46" y="148.4" text-anchor="end">G03</text>
+<text x="46" y="190.4" text-anchor="end">G04</text>
+<text x="46" y="232.4" text-anchor="end">G05</text>
+<text x="46" y="274.4" text-anchor="end">G06</text>
+<text x="46" y="316.4" text-anchor="end">G07</text>
+</g>
+<g shape-rendering="crispEdges">
+<rect x="58" y="42" width="40" height="40" fill="#96543a"/>
+<rect x="100" y="42" width="40" height="40" fill="#b87557"/>
+<rect x="142" y="42" width="40" height="40" fill="#b87557"/>
+<rect x="184" y="42" width="40" height="40" fill="#d3a58d"/>
+<rect x="226" y="42" width="40" height="40" fill="#e6e2d6"/>
+<rect x="268" y="42" width="40" height="40" fill="#a9b8b0"/>
+<rect x="310" y="42" width="40" height="40" fill="#d3a58d"/>
+<rect x="352" y="42" width="40" height="40" fill="#a9b8b0"/>
+<rect x="394" y="42" width="40" height="40" fill="#718575"/>
+<rect x="436" y="42" width="40" height="40" fill="#a9b8b0"/>
+<rect x="58" y="84" width="40" height="40" fill="#d3a58d"/>
+<rect x="100" y="84" width="40" height="40" fill="#96543a"/>
+<rect x="142" y="84" width="40" height="40" fill="#96543a"/>
+<rect x="184" y="84" width="40" height="40" fill="#d3a58d"/>
+<rect x="226" y="84" width="40" height="40" fill="#a9b8b0"/>
+<rect x="268" y="84" width="40" height="40" fill="#a9b8b0"/>
+<rect x="310" y="84" width="40" height="40" fill="#e6e2d6"/>
+<rect x="352" y="84" width="40" height="40" fill="#718575"/>
+<rect x="394" y="84" width="40" height="40" fill="#4d5c52"/>
+<rect x="436" y="84" width="40" height="40" fill="#b87557"/>
+<rect x="58" y="126" width="40" height="40" fill="#b87557"/>
+<rect x="100" y="126" width="40" height="40" fill="#d3a58d"/>
+<rect x="142" y="126" width="40" height="40" fill="#d3a58d"/>
+<rect x="184" y="126" width="40" height="40" fill="#e6e2d6"/>
+<rect x="226" y="126" width="40" height="40" fill="#96543a"/>
+<rect x="268" y="126" width="40" height="40" fill="#96543a"/>
+<rect x="310" y="126" width="40" height="40" fill="#96543a"/>
+<rect x="352" y="126" width="40" height="40" fill="#b87557"/>
+<rect x="394" y="126" width="40" height="40" fill="#a9b8b0"/>
+<rect x="436" y="126" width="40" height="40" fill="#b87557"/>
+<rect x="58" y="168" width="40" height="40" fill="#a9b8b0"/>
+<rect x="100" y="168" width="40" height="40" fill="#d3a58d"/>
+<rect x="142" y="168" width="40" height="40" fill="#e6e2d6"/>
+<rect x="184" y="168" width="40" height="40" fill="#a9b8b0"/>
+<rect x="226" y="168" width="40" height="40" fill="#b87557"/>
+<rect x="268" y="168" width="40" height="40" fill="#96543a"/>
+<rect x="310" y="168" width="40" height="40" fill="#d3a58d"/>
+<rect x="352" y="168" width="40" height="40" fill="#d3a58d"/>
+<rect x="394" y="168" width="40" height="40" fill="#a9b8b0"/>
+<rect x="436" y="168" width="40" height="40" fill="#d3a58d"/>
+<rect x="58" y="210" width="40" height="40" fill="#a9b8b0"/>
+<rect x="100" y="210" width="40" height="40" fill="#4d5c52"/>
+<rect x="142" y="210" width="40" height="40" fill="#a9b8b0"/>
+<rect x="184" y="210" width="40" height="40" fill="#718575"/>
+<rect x="226" y="210" width="40" height="40" fill="#a9b8b0"/>
+<rect x="268" y="210" width="40" height="40" fill="#d3a58d"/>
+<rect x="310" y="210" width="40" height="40" fill="#d3a58d"/>
+<rect x="352" y="210" width="40" height="40" fill="#b87557"/>
+<rect x="394" y="210" width="40" height="40" fill="#d3a58d"/>
+<rect x="436" y="210" width="40" height="40" fill="#96543a"/>
+<rect x="58" y="252" width="40" height="40" fill="#d3a58d"/>
+<rect x="100" y="252" width="40" height="40" fill="#a9b8b0"/>
+<rect x="142" y="252" width="40" height="40" fill="#a9b8b0"/>
+<rect x="184" y="252" width="40" height="40" fill="#a9b8b0"/>
+<rect x="226" y="252" width="40" height="40" fill="#a9b8b0"/>
+<rect x="268" y="252" width="40" height="40" fill="#e6e2d6"/>
+<rect x="310" y="252" width="40" height="40" fill="#d3a58d"/>
+<rect x="352" y="252" width="40" height="40" fill="#b87557"/>
+<rect x="394" y="252" width="40" height="40" fill="#d3a58d"/>
+<rect x="436" y="252" width="40" height="40" fill="#96543a"/>
+<rect x="58" y="294" width="40" height="40" fill="#a9b8b0"/>
+<rect x="100" y="294" width="40" height="40" fill="#718575"/>
+<rect x="142" y="294" width="40" height="40" fill="#718575"/>
+<rect x="184" y="294" width="40" height="40" fill="#a9b8b0"/>
+<rect x="226" y="294" width="40" height="40" fill="#a9b8b0"/>
+<rect x="268" y="294" width="40" height="40" fill="#718575"/>
+<rect x="310" y="294" width="40" height="40" fill="#e6e2d6"/>
+<rect x="352" y="294" width="40" height="40" fill="#b87557"/>
+<rect x="394" y="294" width="40" height="40" fill="#e6e2d6"/>
+<rect x="436" y="294" width="40" height="40" fill="#96543a"/>
+</g>
+<g stroke="#202923" stroke-opacity="0.28" stroke-width="1"><line x1="54" y1="36" x2="54" y2="338"/><line x1="54" y1="338" x2="480" y2="338"/></g>
+<g font-family="IBM Plex Mono, ui-monospace, monospace" font-size="10.5" fill="#5f6b62" letter-spacing="0.1em">
+<rect x="220" y="366" width="16" height="8" fill="#4d5c52"/>
+<rect x="236" y="366" width="16" height="8" fill="#718575"/>
+<rect x="252" y="366" width="16" height="8" fill="#a9b8b0"/>
+<rect x="268" y="366" width="16" height="8" fill="#e6e2d6"/>
+<rect x="284" y="366" width="16" height="8" fill="#d3a58d"/>
+<rect x="300" y="366" width="16" height="8" fill="#b87557"/>
+<rect x="316" y="366" width="16" height="8" fill="#96543a"/>
+<text x="212" y="373" text-anchor="end">-2</text>
+<text x="340" y="373">+2</text>
+<text x="58" y="373">Z-SCORE</text>
+</g>
+</svg>
