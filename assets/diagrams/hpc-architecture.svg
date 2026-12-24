@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 760" width="1040" height="760" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">HPC sequencing pipeline architecture</title>
+  <desc id="arch-desc">Three-layer architecture. At the top, Python orchestration scripts compile and invoke the C programs and collect measurements. The core processing layer has MODED_UVFRECU writing a custom binary index that SIMILITUDES reads to score FASTQ reads with OpenMP. The visualisation layer feeds ranked TSV output and CSV measurements into R and ggplot2 to produce figures.</desc>
+  <defs>
+    <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6b62"/>
+    </marker>
+    <style>
+      .layer { fill: none; stroke: #202923; stroke-opacity: 0.22; stroke-width: 1.25; }
+      .box { fill: #f6f4ec; stroke: #202923; stroke-opacity: 0.22; stroke-width: 1.25; }
+      .box-accent { fill: #f6f4ec; stroke: #96543a; stroke-opacity: 0.6; stroke-width: 1.4; }
+      .tag { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.14em; fill: #5a6b5e; }
+      .tag-accent { fill: #96543a; }
+      .title { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-size: 23px; fill: #202923; }
+      .title-sm { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-size: 19px; fill: #202923; }
+      .sub { font-family: "IBM Plex Sans", Arial, sans-serif; font-size: 14px; fill: #5f6b62; }
+      .sub-sm { font-family: "IBM Plex Sans", Arial, sans-serif; font-size: 13px; fill: #5f6b62; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; fill: #5f6b62; }
+      .flow { stroke: #5f6b62; stroke-width: 1.4; fill: none; marker-end: url(#arch-arrow); }
+      .link { stroke: #5f6b62; stroke-width: 1.4; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Orchestration layer -->
+  <rect class="layer" x="40" y="40" width="960" height="104"/>
+  <text class="tag" x="70" y="68">LAYER 01 / ORCHESTRATION</text>
+  <text class="title" x="70" y="100">Python scripts</text>
+  <text class="sub" x="70" y="125">Compile and invoke C variants · automate experiments · collect CSV measurements</text>
+
+  <path class="flow" d="M520 144 V 189"/>
+  <text class="mono" x="536" y="173">compiles &amp; runs</text>
+
+  <!-- Core processing layer -->
+  <rect class="layer" x="40" y="195" width="960" height="275"/>
+  <text class="tag" x="70" y="224">LAYER 02 / CORE PROCESSING</text>
+
+  <rect class="box" x="70" y="250" width="230" height="162"/>
+  <text class="tag" x="88" y="278">C · INDEXER</text>
+  <text class="title-sm" x="88" y="310">MODED_UVFRECU</text>
+  <text class="sub-sm" x="88" y="338">Parses FASTA/multiFASTA</text>
+  <text class="sub-sm" x="88" y="357">2-bit k-mer counting</text>
+  <text class="sub-sm" x="88" y="376">Builds sparse or dense</text>
+  <text class="sub-sm" x="88" y="395">frequency tables</text>
+
+  <path class="flow" d="M300 331 H 347"/>
+
+  <rect class="box-accent" x="355" y="250" width="215" height="162"/>
+  <text class="tag tag-accent" x="373" y="278">INTERMEDIATE INTERFACE</text>
+  <text class="title-sm" x="373" y="310">custom .bin files</text>
+  <text class="sub-sm" x="373" y="338">4-byte k header</text>
+  <text class="sub-sm" x="373" y="357">256-byte reference ID</text>
+  <text class="sub-sm" x="373" y="376">sparse or dense block</text>
+  <text class="sub-sm" x="373" y="395">one block per reference</text>
+
+  <path class="flow" d="M570 331 H 617"/>
+
+  <rect class="box" x="620" y="250" width="250" height="162"/>
+  <text class="tag" x="638" y="278">C · OPENMP COMPARATOR</text>
+  <text class="title-sm" x="638" y="310">SIMILITUDES</text>
+  <text class="sub-sm" x="638" y="338">Scores FASTQ reads against</text>
+  <text class="sub-sm" x="638" y="357">every indexed reference</text>
+  <text class="sub-sm" x="638" y="376">Binary search or direct access</text>
+  <text class="sub-sm" x="638" y="395">Thread-local rankings</text>
+
+  <path class="flow" d="M520 470 V 513"/>
+  <text class="mono" x="536" y="496">ranked TSV · CSV measurements</text>
+
+  <!-- Visualisation layer -->
+  <rect class="layer" x="40" y="515" width="960" height="205"/>
+  <text class="tag" x="70" y="545">LAYER 03 / VISUALISATION</text>
+
+  <rect class="box" x="70" y="565" width="185" height="110"/>
+  <text class="tag" x="86" y="592">OUTPUT</text>
+  <text class="title-sm" x="86" y="620">Ranked TSV</text>
+  <text class="sub-sm" x="86" y="644">read ID · best reference</text>
+  <text class="sub-sm" x="86" y="662">similarity ratio</text>
+
+  <rect class="box" x="275" y="565" width="205" height="110"/>
+  <text class="tag" x="291" y="592">MEASUREMENTS</text>
+  <text class="title-sm" x="291" y="620">CSV data</text>
+  <text class="sub-sm" x="291" y="644">runtime · memory</text>
+  <text class="sub-sm" x="291" y="662">speedup · trade-offs</text>
+
+  <path class="link" d="M162 675 V 700 H 520 M377 675 V 688 H 520"/>
+  <path class="flow" d="M520 700 V 620 H 550"/>
+
+  <rect class="box" x="555" y="565" width="190" height="110"/>
+  <text class="tag" x="571" y="592">PLOTTING</text>
+  <text class="title-sm" x="571" y="620">R + ggplot2</text>
+  <text class="sub-sm" x="571" y="644">reads CSV measurements</text>
+  <text class="sub-sm" x="571" y="662">and result outputs</text>
+
+  <path class="flow" d="M745 620 H 790"/>
+
+  <rect class="box" x="795" y="565" width="175" height="110"/>
+  <text class="tag" x="811" y="592">OUTPUT</text>
+  <text class="title-sm" x="811" y="620">Figures</text>
+  <text class="sub-sm" x="811" y="644">runtime, memory,</text>
+  <text class="sub-sm" x="811" y="662">speedup, crossovers</text>
+</svg>

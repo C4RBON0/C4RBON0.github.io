@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      High-Performance Computing for Sequencing Data Analysis - Ángel Cervera
+      Ronda
+    </title>
+    <meta
+      name="description"
+      content="High-Performance Computing for Sequencing Data Analysis: an alignment-free C pipeline using 2-bit k-mer indexing, sparse and dense frequency tables and OpenMP parallel read comparison. Bachelor thesis case study by Ángel Cervera Ronda."
+    />
+    <link
+      rel="canonical"
+      href="https://c4rbon0.github.io/projects/hpc-sequencing/"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="brand" href="/">
+          <span class="brand__monogram" aria-hidden="true">ACR</span>
+          <span class="brand__name">Ángel Cervera Ronda</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="/projects/" aria-current="page">Work</a>
+          <a href="/#approach">Approach</a>
+          <a href="/field-notes/">Notes</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+          <a class="nav__cv" href="/assets/english_CV.pdf">CV</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="page">
+      <div class="shell">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/projects/">Work</a>
+          <span aria-hidden="true">/</span>
+          <span>High-Performance Computing for Sequencing Data Analysis</span>
+        </nav>
+
+        <header class="case-head">
+          <div>
+            <p class="eyebrow eyebrow--copper">
+              Project 01 / High-performance computing
+            </p>
+            <h1>High-Performance Computing for Sequencing Data Analysis</h1>
+            <p class="lead">
+              An alignment-free C pipeline that indexes reference sequences as
+              2-bit k-mer frequency tables and ranks FASTQ reads by similarity,
+              comparing sparse and dense indexes under OpenMP.
+            </p>
+          </div>
+          <dl class="meta-list">
+            <div>
+              <dt>Status</dt>
+              <dd><span class="status status--complete">Complete</span></dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd>Individual BSc thesis · Universitat de València</dd>
+            </div>
+            <div>
+              <dt>Stack</dt>
+              <dd>C · OpenMP · Python · R</dd>
+            </div>
+            <div>
+              <dt>Links</dt>
+              <dd>Private repository</dd>
+            </div>
+          </dl>
+        </header>
+
+        <section class="case-summary" aria-label="Project at a glance">
+          <div class="brief-grid">
+            <div class="brief">
+              <p class="brief__label">Problem</p>
+              <p>
+                Comparing sequencing reads against reference genes is expensive
+                with full alignment. K-mer comparison avoids alignment, but must
+                balance O(1) dense lookup against sparse memory use as
+                4<sup>k</sup> grows.
+              </p>
+            </div>
+            <div class="brief">
+              <p class="brief__label">Engineering</p>
+              <p>
+                Built a C pipeline with 2-bit k-mer encoding, sparse and dense
+                binary indexes, memory-mapped I/O and OpenMP read-level
+                parallelism with thread-local ranking buffers.
+              </p>
+            </div>
+            <div class="brief">
+              <p class="brief__label">Results</p>
+              <p>
+                On a 12-core, 16 GB machine, the dense comparator scored 10,000
+                reads against 2,017 references in 7.60 s with 8 threads, and was
+                5.85× faster than sparse sequentially at k=8.
+              </p>
+            </div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric">
+              <span class="metric__value">7.60 s</span>
+              <span class="metric__name"
+                >10,000 reads vs 2,017 references, dense, 8 threads, k=8</span
+              >
+              <span class="metric__condition"
+                >Main benchmark · 12 cores, 16 GB RAM · Ubuntu 24.04.3 LTS</span
+              >
+            </div>
+            <div class="metric">
+              <span class="metric__value">5.85×</span>
+              <span class="metric__name"
+                >Sequential dense speedup over sparse at k=8</span
+              >
+              <span class="metric__condition"
+                >Main benchmark · same 10,000-read dataset</span
+              >
+            </div>
+            <div class="metric">
+              <span class="metric__value">5.50×</span>
+              <span class="metric__name"
+                >Sparse speedup at 12 threads, k=8</span
+              >
+              <span class="metric__condition"
+                >Separate scalability experiment · 5,000 references</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <div class="case-body">
+          <section
+            class="case-section"
+            aria-labelledby="hpc-sequencing-problem"
+          >
+            <h2 id="hpc-sequencing-problem">The problem</h2>
+            <p>
+              Next-generation sequencing datasets routinely contain tens of
+              millions of short DNA reads. A common exploratory task is to
+              compare those reads against a collection of known reference genes
+              and identify the closest reference for each one. Aligning every
+              read against every reference is expensive, and for this kind of
+              question the full positional alignment may not be necessary.
+            </p>
+            <p>
+              K-mer comparison offers an alignment-free alternative: it compares
+              the composition of short DNA substrings instead of their exact
+              positions. The engineering challenge is how to store those k-mer
+              frequencies. A dense table gives O(1) lookup but grows as
+              4<sup>k</sup>; a sparse table uses far less memory but needs a
+              binary search per lookup. The project builds a pipeline to test
+              that trade-off on real sequencing inputs.
+            </p>
+          </section>
+
+          <section class="case-section" aria-labelledby="hpc-sequencing-goals">
+            <h2 id="hpc-sequencing-goals">Goals and scope</h2>
+            <p>
+              The software objective was to build a reproducible pipeline that
+              counts k-mers in FASTA/multiFASTA references, serialises the
+              indexes into a compact binary format, compares FASTQ reads
+              against them, and writes a sorted TSV ranking of the best-matching
+              references. Python scripts automate compilation, execution and
+              measurement so that sparse and dense variants can be compared
+              under identical conditions.
+            </p>
+            <p>
+              The research question was how sparse and dense k-mer
+              representations behave as k, reference collection size and thread
+              count change, and where each representation becomes the practical
+              choice.
+            </p>
+            <p>The project deliberately keeps a narrow scope:</p>
+            <div class="scope-grid">
+              <div class="scope-panel">
+                <p class="scope-panel__label">In scope</p>
+                <ul>
+                  <li>
+                    k-mer indexing of FASTA/multiFASTA references with k from 2
+                    to 15
+                  </li>
+                  <li>
+                    sparse and dense binary indexes behind a shared file format
+                  </li>
+                  <li>FASTQ read comparison and ranked TSV output</li>
+                  <li>OpenMP shared-memory parallel comparison</li>
+                  <li>
+                    automated compilation, measurement and plotting of
+                    experiments
+                  </li>
+                </ul>
+              </div>
+              <div class="scope-panel scope-panel--out">
+                <p class="scope-panel__label">Out of scope</p>
+                <ul>
+                  <li>
+                    sequence alignment, genomic coordinates or positional
+                    information
+                  </li>
+                  <li>
+                    replacing tools such as BWA, Jellyfish, KMC, Mash or
+                    Kraken 2
+                  </li>
+                  <li>
+                    metagenomic classification, variant calling or clinical
+                    diagnostics
+                  </li>
+                  <li>MPI, Slurm or other distributed execution</li>
+                  <li>
+                    production-scale throughput claims from prototype benchmarks
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="case-section"
+            aria-labelledby="hpc-sequencing-approach"
+          >
+            <h2 id="hpc-sequencing-approach">Approach</h2>
+            <p>
+              The pipeline accepts FASTA/multiFASTA reference files, four-line
+              FASTQ reads and a user-supplied k-mer length between 2 and 15. It
+              proceeds in three stages:
+            </p>
+            <ol class="step-list">
+              <li>
+                <div class="step-list__body">
+                  <strong>Index references.</strong>
+                  <code>MODED_UVFRECU</code> parses each sequence, encodes
+                  bases as 2 bits (A=00, C=01, G=10, T=11) and counts k-mers
+                  with a sliding window, mask and bitwise OR. An N resets the
+                  window so no k-mer spans an unknown base. The result is a
+                  custom binary file with a 4-byte k header and one block per
+                  reference, containing a 256-byte identifier and either a
+                  sparse list of observed k-mers or a full dense frequency
+                  array.
+                </div>
+              </li>
+              <li>
+                <div class="step-list__body">
+                  <strong>Compare reads.</strong>
+                  <code>SIMILITUDES</code> memory-maps the FASTQ file, records
+                  read offsets in a sequential pre-pass, then scores each read
+                  against every reference. Sparse indexes use binary search;
+                  dense indexes address the array directly. The score is
+                  matching k-mers divided by valid k-mers in the read; FASTQ
+                  quality values are not incorporated into the similarity
+                  calculation.
+                </div>
+              </li>
+              <li>
+                <div class="step-list__body">
+                  <strong>Rank and measure.</strong> The best score is kept;
+                  ties retain every reference sharing the maximum. Partial TSV
+                  rankings are merged and sorted by descending similarity,
+                  while Python scripts collect runtime and peak-memory
+                  measurements for plotting in R.
+                </div>
+              </li>
+            </ol>
+            <p>
+              The implementation rejects out-of-range k values with a message,
+              handles empty FASTA input, all-N sequences and problematic
+              identifier characters (replaced with underscores), and recovers
+              from a malformed FASTQ record by scanning for the next
+              <code>@</code> header.
+            </p>
+            <figure class="figure figure--diagram">
+              <div class="figure__frame">
+                <img
+                  src="/assets/diagrams/hpc-workflow.svg"
+                  alt="Workflow diagram: FASTA or multiFASTA references and k enter k-mer indexing, producing sparse or dense binary frequency tables. FASTQ reads are compared against those tables to produce partial rankings, which are merged and sorted into a final TSV."
+                  width="1000"
+                  height="980"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure__caption">
+                <strong>Fig. 01</strong>
+                <span>
+                  <span class="figure__title">Data-processing pipeline</span>
+                  The indexer turns reference sequences into reusable binary
+                  frequency tables; the comparator scores FASTQ reads against
+                  them and merges thread-local partial rankings into one sorted
+                  TSV.
+                </span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section
+            class="case-section"
+            aria-labelledby="hpc-sequencing-architecture"
+          >
+            <h2 id="hpc-sequencing-architecture">
+              Architecture and implementation
+            </h2>
+            <p>The system is organised into three layers:</p>
+            <div class="layer-grid">
+              <div class="layer-card">
+                <p class="layer-card__label">Orchestration</p>
+                <p>
+                  Python scripts compile and invoke the C programs and automate
+                  the benchmark variants.
+                </p>
+              </div>
+              <div class="layer-card">
+                <p class="layer-card__label">Core processing</p>
+                <p>
+                  Two C programs communicate through the custom binary index:
+                  the indexer builds frequency tables, the comparator scores
+                  FASTQ reads.
+                </p>
+              </div>
+              <div class="layer-card">
+                <p class="layer-card__label">Visualisation</p>
+                <p>
+                  R scripts with ggplot2 turn the collected CSV measurements
+                  and ranked TSV output into figures.
+                </p>
+              </div>
+            </div>
+            <p>Key implementation decisions:</p>
+            <ul>
+              <li>
+                A 256-entry ASCII lookup table maps A/C/G/T to 2-bit values, and
+                each new base updates the current k-mer in constant time with a
+                shift, mask and OR.
+              </li>
+              <li>
+                The sparse index stores sorted observed k-mers and parallel
+                frequencies queried by binary search, O(log n). The dense index
+                stores one counter per possible k-mer for O(1) lookup at O(4^k)
+                memory.
+              </li>
+              <li>
+                FASTA and FASTQ files are memory-mapped with <code>mmap</code>
+                and <code>madvise</code>; binary output uses a 1 MB buffer, and
+                rankings are written to temporary files and merged to limit
+                memory pressure.
+              </li>
+              <li>
+                OpenMP parallelises the comparator: a sequential pre-pass
+                records read offsets, reads are scheduled with
+                <code>schedule(dynamic, 50)</code>, and each thread keeps its
+                own ranking structure, avoiding write races and mutex
+                contention. Consolidation stays sequential, so Amdahl's law
+                limits the achievable speedup.
+              </li>
+            </ul>
+            <p>
+              C was chosen for low-level memory control and direct work with
+              compact integer representations; Python for reproducible
+              orchestration of experiment variants; R and ggplot2 for
+              plotting measurements; and OpenMP for shared-memory CPU
+              parallelism. The documented build uses GCC and Linux with
+              <code>-O2</code> and <code>-fopenmp</code> for parallel variants.
+            </p>
+            <figure class="figure figure--diagram">
+              <div class="figure__frame">
+                <img
+                  src="/assets/diagrams/hpc-architecture.svg"
+                  alt="Architecture diagram with three layers. Python orchestration scripts compile and invoke the C programs. In the core processing layer, MODED_UVFRECU writes a custom binary index file that SIMILITUDES reads to score FASTQ reads with OpenMP. Ranked TSV output and CSV measurements feed R and ggplot2 in the visualisation layer."
+                  width="1040"
+                  height="760"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="figure__caption">
+                <strong>Fig. 02</strong>
+                <span>
+                  <span class="figure__title">System layers and data flow</span>
+                  Python orchestrates the experiment variants, the two C
+                  programs communicate through the custom binary index, and R
+                  plots the measured results.
+                </span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <section
+            class="case-section"
+            aria-labelledby="hpc-sequencing-quality"
+          >
+            <h2 id="hpc-sequencing-quality">Engineering quality</h2>
+            <p>
+              Practices documented in the thesis project:
+            </p>
+            <ul>
+              <li>
+                Functional tests with small, controlled inputs and known
+                expected behaviour.
+              </li>
+              <li>
+                Edge-case tests for empty FASTA input, invalid k values, all-N
+                sequences and problematic identifiers.
+              </li>
+              <li>
+                Cross-checking read assignments against BLAST, while noting that
+                alignment scores and k-mer ratios are not numerically
+                equivalent.
+              </li>
+              <li>
+                Separate benchmark variants for sparse/dense and
+                sequential/parallel execution.
+              </li>
+              <li>
+                Automated compilation and test execution through Python
+                scripts.
+              </li>
+              <li>
+                Runtime, CPU time and peak resident memory collected with
+                <code>/usr/bin/time -v</code>, stored as CSV and plotted from
+                the recorded measurements.
+              </li>
+              <li>
+                GCC warnings during development and explicit optimisation flags.
+              </li>
+            </ul>
+            <div class="callout">
+              <p class="eyebrow">Not yet in place</p>
+              <p>
+                A formal unit-test framework or coverage target, CI, structured
+                logging, containers or dependency lockfiles, and Slurm job
+                scripts.
+              </p>
+            </div>
+          </section>
+
+          <section
+            class="case-section"
+            aria-labelledby="hpc-sequencing-results"
+          >
+            <h2 id="hpc-sequencing-results">Results and evidence</h2>
+            <div class="callout">
+              <p class="eyebrow">Benchmark conditions</p>
+              <p>
+                All performance figures come from one machine: 12 CPU cores,
+                16 GB RAM, Ubuntu 24.04.3 LTS, measured with
+                <code>/usr/bin/time -v</code>. Unless stated otherwise, results
+                use the main benchmark: 10,000 FASTQ reads against 2,017
+                reference sequences (1,797,123 bases in total). The cache
+                experiment uses a separate 100,000-read dataset, and the
+                scalability experiment uses a separate 5,000-reference
+                collection; neither is mixed with the main timings.
+              </p>
+            </div>
+            <h3>Why two index representations?</h3>
+            <p>
+              Two representations were implemented because lookup cost and
+              memory cost pull in opposite directions. A dense table stores one
+              counter for every possible k-mer, so a lookup is a direct array
+              access, O(1), but the table has 4<sup>k</sup> entries. A sparse
+              table stores only observed k-mers and their frequencies in sorted
+              order, so it grows with observed data rather than the full
+              k-mer space, but each query costs O(log n) binary search. The
+              experiments measure when the faster lookup is worth the memory.
+            </p>
+            <h3>Sparse versus dense: speed against memory</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <caption>
+                  Sequential comparison · 10,000 reads vs 2,017 references
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">k</th>
+                    <th scope="col">Sparse time</th>
+                    <th scope="col">Sparse peak RAM</th>
+                    <th scope="col">Dense time</th>
+                    <th scope="col">Dense peak RAM</th>
+                    <th scope="col">Dense speedup</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8</td>
+                    <td>155.61 s</td>
+                    <td>25.40 MB</td>
+                    <td>26.61 s</td>
+                    <td>523.95 MB</td>
+                    <td>5.85×</td>
+                  </tr>
+                  <tr>
+                    <td>9</td>
+                    <td>152.33 s</td>
+                    <td>33.25 MB</td>
+                    <td>30.29 s</td>
+                    <td>2,038.78 MB</td>
+                    <td>5.03×</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Dense direct addressing was substantially faster in this range
+              because each read query indexes the frequency array directly
+              instead of running a binary search per k-mer. Its memory cost
+              grew quickly: at k=9 it peaked at about 61 times the sparse
+              footprint, and k=10 exceeded the available memory budget. For the
+              k=9 index, the sparse binary file was 13.96 MB versus
+              2,017.49 MB for dense, built in 1.94 s and 0.59 s respectively.
+              Sparse therefore becomes the practical choice when a dense table
+              would not fit in memory, even though each lookup is slower.
+            </p>
+            <figure class="figure figure--plot" id="fig-sparse-dense">
+              <div class="figure__frame">
+                <picture>
+                  <img
+                    src="/assets/figures/hpc/sparse-vs-dense.png"
+                    alt="Line chart of dense-over-sparse speed-up across k-mer length from k=6 to k=15 for sequential and parallel modes, showing dense ahead at low k before the advantage falls below 1× at high k."
+                    loading="lazy"
+                    onerror="this.closest('.figure').classList.add('figure--missing'); this.remove();"
+                  />
+                </picture>
+                <div class="figure__fallback">
+                  <span>Figure asset pending</span>
+                  <code>/assets/figures/hpc/sparse-vs-dense.png</code>
+                  <span>· 16:9 frame</span>
+                </div>
+              </div>
+              <figcaption class="figure__caption">
+                <strong>Fig. 03</strong>
+                <span>
+                  <span class="figure__title"
+                    >Dense vs sparse: speed-up across k</span
+                  >
+                  Speed-up of dense over sparse lookup (T<sub>sparse</sub> /
+                  T<sub>dense</sub>) across k=6–15 for sequential and parallel
+                  modes in the separate cache experiment. Values above 1× favour
+                  dense; the advantage narrows as k rises and reverses at high k
+                  as the dense table outgrows cache.
+                </span>
+              </figcaption>
+            </figure>
+            <h3>OpenMP scaling</h3>
+            <p>
+              OpenMP parallelises the read-comparison stage: read offsets are
+              indexed in a sequential pre-pass, reads are distributed with
+              <code>schedule(dynamic, 50)</code> and each thread writes to a
+              private ranking structure. The final merge and sort remain
+              sequential, so Amdahl's law bounds the achievable speedup.
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <caption>
+                  OpenMP comparison at k=8 · main benchmark
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Threads</th>
+                    <th scope="col">Sparse time</th>
+                    <th scope="col">Dense time</th>
+                    <th scope="col">Sparse speedup</th>
+                    <th scope="col">Dense speedup</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td>150.20 s</td>
+                    <td>24.14 s</td>
+                    <td>1.00×</td>
+                    <td>1.00×</td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>80.57 s</td>
+                    <td>17.14 s</td>
+                    <td>1.86×</td>
+                    <td>1.41×</td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td>46.26 s</td>
+                    <td>10.89 s</td>
+                    <td>3.25×</td>
+                    <td>2.22×</td>
+                  </tr>
+                  <tr>
+                    <td>8</td>
+                    <td>30.30 s</td>
+                    <td>7.60 s</td>
+                    <td>4.96×</td>
+                    <td>3.18×</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Under these conditions, the dense comparator completed the
+              10,000-read benchmark in 7.60 seconds with 8 threads. Sparse
+              scaled more efficiently in relative terms, while dense remained
+              faster in absolute runtime. A separate scaling experiment
+              increased the reference collection to 5,000 sequences and tested
+              up to 12 threads; sparse reached 5.50× speedup at 12 threads and
+              dense 3.17×, with runtime and memory growing roughly
+              proportionally to reference count.
+            </p>
+            <figure class="figure figure--plot" id="fig-openmp-speedup">
+              <div class="figure__frame">
+                <picture>
+                  <img
+                    src="/assets/figures/hpc/openmp-speedup.png"
+                    alt="Six-panel line chart of OpenMP speed-up against thread count (1, 2, 4 and 8 threads) for sparse and dense indexes at k=6 to k=11, with a dashed ideal linear speed-up reference."
+                    loading="lazy"
+                    onerror="this.closest('.figure').classList.add('figure--missing'); this.remove();"
+                  />
+                </picture>
+                <div class="figure__fallback">
+                  <span>Figure asset pending</span>
+                  <code>/assets/figures/hpc/openmp-speedup.png</code>
+                  <span>· 16:9 frame</span>
+                </div>
+              </div>
+              <figcaption class="figure__caption">
+                <strong>Fig. 04</strong>
+                <span>
+                  <span class="figure__title"
+                    >OpenMP speed-up versus thread count</span
+                  >
+                  Speed-up (T<sub>1</sub> / T<sub>n</sub>) for sparse and dense
+                  indexes across 1, 2, 4 and 8 threads for k=6–11, with the
+                  dashed line showing ideal linear scaling. Sparse scales more
+                  efficiently in relative terms while dense remains faster in
+                  absolute runtime.
+                </span>
+              </figcaption>
+            </figure>
+            <h3>Cache hierarchy and memory crossover</h3>
+            <p>
+              A separate experiment compared 100,000 reads against a single
+              reference sequence of 500 to 2,000,000 bases for k=6–15. Dense
+              tables grow as 4<sup>k</sup>; with a 10,000-base reference,
+              sparse peak RSS stayed flat while dense rose steeply:
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <caption>
+                  Peak RSS · 100,000 reads vs one 10,000-base reference
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">k</th>
+                    <th scope="col">Sparse RSS</th>
+                    <th scope="col">Dense RSS</th>
+                    <th scope="col">Dense table (4<sup>k</sup> counters)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>10</td>
+                    <td>78.4 MB</td>
+                    <td>82.4 MB</td>
+                    <td>4 MB</td>
+                  </tr>
+                  <tr>
+                    <td>12</td>
+                    <td>78.4 MB</td>
+                    <td>142.4 MB</td>
+                    <td>64 MB</td>
+                  </tr>
+                  <tr>
+                    <td>14</td>
+                    <td>78.4 MB</td>
+                    <td>1,102.4 MB</td>
+                    <td>1,024 MB</td>
+                  </tr>
+                  <tr>
+                    <td>15</td>
+                    <td>78.4 MB</td>
+                    <td>4,174.4 MB</td>
+                    <td>4,096 MB</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Dense is faster at low k, but the advantage reverses once its
+              working set outgrows the 12 MB shared L3 cache. The reported
+              cache hierarchy is 32 KB L1 per core, 256 KB L2 per core and
+              12 MB shared L3; a dense table holds one integer counter for each
+              of the 4<sup>k</sup> k-mers (4 MB at k=10, 16 MB at k=11,
+              256 MB at k=13 and 4 GB at k=15). Past the cache boundary,
+              random lookups become cache misses served from main memory, so
+              throughput becomes sensitive to memory latency and bandwidth
+              rather than direct addressing alone. The measured crossover was
+              around k=13–14 depending on reference length and sequential or
+              parallel execution, not a universal constant.
+            </p>
+            <figure class="figure figure--plot" id="fig-cache-crossover">
+              <div class="figure__frame">
+                <picture>
+                  <img
+                    src="/assets/figures/hpc/cache-crossover.png"
+                    alt="Line chart of execution time against k-mer length from k=6 to k=15 for sparse and dense indexes in sequential and parallel modes, showing sparse time staying flat while dense time rises steeply at high k."
+                    loading="lazy"
+                    onerror="this.closest('.figure').classList.add('figure--missing'); this.remove();"
+                  />
+                </picture>
+                <div class="figure__fallback">
+                  <span>Figure asset pending</span>
+                  <code>/assets/figures/hpc/cache-crossover.png</code>
+                  <span>· 16:9 frame</span>
+                </div>
+              </div>
+              <figcaption class="figure__caption">
+                <strong>Fig. 05</strong>
+                <span>
+                  <span class="figure__title"
+                    >Execution time versus k-mer length</span
+                  >
+                  Execution time as k increases from 6 to 15 for sparse and
+                  dense indexes, comparing sequential and parallel modes
+                  (parallel variants use 8 threads). Sparse runtime stays nearly
+                  flat while dense runtime climbs sharply at high k as its table
+                  outgrows cache.
+                </span>
+              </figcaption>
+            </figure>
+            <h3>Runtime versus memory trade-off</h3>
+            <p>
+              No single representation dominates every setting. Dense
+              concentrates on lookup speed while its table fits in memory and
+              cache; sparse minimises memory and becomes more competitive as k
+              rises. The separate cache experiment shows this trade-off across
+              k and reference lengths, while the main benchmark captures the
+              same decision at k=8–9.
+            </p>
+            <figure class="figure figure--plot" id="fig-time-memory">
+              <div class="figure__frame">
+                <picture>
+                  <img
+                    src="/assets/figures/hpc/time-memory-tradeoff.png"
+                    alt="Scatter plot of execution time against peak RAM for sparse and dense k-mer indexes, with circles for sequential runs, triangles for parallel runs, and points labelled by k."
+                    loading="lazy"
+                    onerror="this.closest('.figure').classList.add('figure--missing'); this.remove();"
+                  />
+                </picture>
+                <div class="figure__fallback">
+                  <span>Figure asset pending</span>
+                  <code>/assets/figures/hpc/time-memory-tradeoff.png</code>
+                  <span>· 16:9 frame</span>
+                </div>
+              </div>
+              <figcaption class="figure__caption">
+                <strong>Fig. 06</strong>
+                <span>
+                  <span class="figure__title"
+                    >Runtime versus memory trade-off</span
+                  >
+                  Sparse and dense variants trade execution time against peak
+                  RAM across k and execution mode: circles mark sequential runs
+                  and triangles mark parallel runs, with points labelled by k.
+                  The exact conditions for each measurement are stated in the
+                  tables above.
+                </span>
+              </figcaption>
+            </figure>
+            <h3>Correctness checks</h3>
+            <p>
+              Five reads from run ERR1894970 agreed with BLAST at the reference
+              level, and a two-organism check discriminated SARS-CoV-2 from
+              Andes orthohantavirus references. These are sanity checks, not a
+              broad accuracy evaluation: no precision, recall or labelled
+              validation set is reported.
+            </p>
+          </section>
+
+          <section
+            class="case-section"
+            aria-labelledby="hpc-sequencing-limitations"
+          >
+            <h2 id="hpc-sequencing-limitations">Limitations and next steps</h2>
+            <ul>
+              <li>
+                Dense memory grows exponentially with k and can exceed available
+                RAM; the documented implementation caps k at 15.
+              </li>
+              <li>
+                Which representation wins depends on reference length, k, cache
+                size and thread count; there is no universally best choice.
+              </li>
+              <li>
+                The similarity score is alignment-free and discards positional
+                alignment information.
+              </li>
+              <li>
+                Evidence comes from one 12-core, 16 GB machine and a
+                10,000-read main benchmark; no distributed or multi-node
+                execution is demonstrated.
+              </li>
+              <li>Compressed FASTQ (<code>.gz</code>) input is not implemented.</li>
+              <li>
+                Dataset sources, preprocessing steps and licence terms are not
+                publicly documented, and the code is not publicly available.
+              </li>
+            </ul>
+            <p>Next steps proposed by the thesis:</p>
+            <ol>
+              <li>
+                Estimate required memory before execution and warn or stop
+                before a dense table exhausts RAM.
+              </li>
+              <li>
+                Consider a wider integer type to support larger k, especially
+                for sparse indexing.
+              </li>
+              <li>
+                Evaluate minimizers and frequency-weighted scoring, documenting
+                the precision trade-off.
+              </li>
+              <li>
+                Extend dense benchmarks around k=7–9 with larger inputs and more
+                threads.
+              </li>
+              <li>
+                Add streaming support for gzipped FASTQ and expose the C
+                implementation as a Python-callable library.
+              </li>
+            </ol>
+          </section>
+
+          <section class="case-section" aria-labelledby="hpc-sequencing-links">
+            <h2 id="hpc-sequencing-links">Links and reproducibility</h2>
+            <div class="callout">
+              <p class="eyebrow">Availability</p>
+              <p>
+                The source code is kept private and is not publicly released,
+                following my supervisor's request. This case study documents the
+                design and measurements; the build notes below are a summary
+                only.
+              </p>
+            </div>
+            <ul>
+              <li>
+                <strong>Academic context:</strong> BSc in Computer Science,
+                Universitat de València (ETSE-UV); supervisor Vicente Arnau
+                Llombart.
+              </li>
+              <li>
+                <strong>Build:</strong> POSIX/Linux with GCC. The documented
+                build uses <code>-O2</code> and <code>-fopenmp</code> for
+                parallel variants; Python drives orchestration and R with
+                ggplot2 generates figures.
+              </li>
+              <li>
+                <strong>Workflow:</strong> reference FASTA/multiFASTA and FASTQ
+                inputs feed the Python orchestrator, which compiles variants,
+                runs the measurements and produces plots. The final output is a
+                ranked TSV of read ID, best reference ID and similarity ratio.
+              </li>
+              <li>
+                <strong>Data attribution:</strong> sources, accessions,
+                licences and preprocessing for run ERR1894970 and the main
+                benchmark datasets are not publicly documented.
+              </li>
+              <li>
+                <strong>Licence:</strong> no public licence is granted because
+                the code is not publicly released.
+              </li>
+              <li>
+                <strong>Contribution:</strong> the project extended a
+                supervisor-supplied C k-mer-counting base program. New work
+                covers the index formats, comparator, OpenMP parallelisation,
+                automated orchestration and evaluation.
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="site-footer__grid">
+          <div class="site-footer__brand">
+            <p class="footer-title">Ángel Cervera Ronda</p>
+            <p>
+              Software engineer and bioinformatics MSc, building dependable
+              tools for biological data. Valencia, Spain.
+            </p>
+          </div>
+          <div>
+            <p class="footer-label">Navigate</p>
+            <ul class="footer-list">
+              <li><a href="/projects/">Work</a></li>
+              <li><a href="/#approach">Approach</a></li>
+              <li><a href="/field-notes/">Field notes</a></li>
+              <li><a href="/about/">About</a></li>
+              <li><a href="/contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-label">Elsewhere</p>
+            <ul class="footer-list">
+              <li><a href="mailto:angelcerveraronda@gmail.com">Email</a></li>
+              <li><a href="https://github.com/C4RBON0">GitHub</a></li>
+              <li>
+                <a
+                  href="https://www.linkedin.com/in/%C3%A1ngel-cervera-ronda-816934224/"
+                  >LinkedIn</a
+                >
+              </li>
+              <li><a href="/assets/english_CV.pdf">CV (English)</a></li>
+              <li><a href="/assets/spanish_CV.pdf">CV (Español)</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="colophon">
+          <span
+            >Designed and built with care · Software Engineering ×
+            Bioinformatics</span
+          >
+          <span>© 2026</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

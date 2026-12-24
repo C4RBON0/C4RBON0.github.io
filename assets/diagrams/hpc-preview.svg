@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="hpc-preview-title hpc-preview-desc">
+  <title id="hpc-preview-title">HPC k-mer indexing and read ranking</title>
+  <desc id="hpc-preview-desc">A 2-bit encoded reference sequence and FASTQ reads feed a k-mer index with sparse and dense representations, which compares reads in parallel and produces a ranked TSV list.</desc>
+  <defs>
+    <marker id="preview-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6b62"/>
+    </marker>
+    <pattern id="dense-grid" x="419" y="188" width="15" height="15" patternUnits="userSpaceOnUse">
+      <rect width="11" height="11" rx="1" fill="#e6e2d6"/>
+    </pattern>
+    <style>
+      .tag { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; fill: #5a6b5e; }
+      .col { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.13em; fill: #5a6b5e; }
+      .label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.11em; fill: #5f6b62; }
+      .note { font-family: "IBM Plex Sans", Arial, sans-serif; font-size: 11px; fill: #5f6b62; }
+      .note-accent { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; letter-spacing: 0.08em; fill: #96543a; }
+      .base { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; font-weight: 500; text-anchor: middle; }
+      .rank { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; fill: #5a6b5e; letter-spacing: 0.08em; }
+      .rule { stroke: #202923; stroke-opacity: 0.14; stroke-width: 1; }
+      .panel { fill: #f1eee5; stroke: #202923; stroke-opacity: 0.16; stroke-width: 1; }
+      .flow { stroke: #5f6b62; stroke-width: 1.4; fill: none; marker-end: url(#preview-arrow); }
+    </style>
+  </defs>
+
+  <rect width="800" height="600" fill="#f6f4ec"/>
+
+  <text class="tag" x="56" y="58">HPC / K-MER PIPELINE</text>
+  <text class="tag" x="744" y="58" text-anchor="end">C · OPENMP</text>
+  <line class="rule" x1="56" y1="78" x2="744" y2="78"/>
+
+  <!-- Column 1: reference and reads -->
+  <text class="col" x="56" y="126">REFERENCE + READS</text>
+
+  <g>
+    <rect x="56" y="154" width="20" height="38" rx="2" fill="#718575"/>
+    <rect x="80" y="154" width="20" height="38" rx="2" fill="#b87557"/>
+    <rect x="104" y="154" width="20" height="38" rx="2" fill="#a9b8b0"/>
+    <rect x="128" y="154" width="20" height="38" rx="2" fill="#202923"/>
+    <rect x="152" y="154" width="20" height="38" rx="2" fill="#718575"/>
+    <rect x="176" y="154" width="20" height="38" rx="2" fill="#b87557"/>
+    <rect x="200" y="154" width="20" height="38" rx="2" fill="#a9b8b0"/>
+    <rect x="224" y="154" width="20" height="38" rx="2" fill="#202923"/>
+
+    <text class="base" x="66" y="179" fill="#f6f4ec">A</text>
+    <text class="base" x="90" y="179" fill="#f6f4ec">C</text>
+    <text class="base" x="114" y="179" fill="#202923">G</text>
+    <text class="base" x="138" y="179" fill="#f6f4ec">T</text>
+    <text class="base" x="162" y="179" fill="#f6f4ec">A</text>
+    <text class="base" x="186" y="179" fill="#f6f4ec">C</text>
+    <text class="base" x="210" y="179" fill="#202923">G</text>
+    <text class="base" x="234" y="179" fill="#f6f4ec">T</text>
+
+    <rect x="124" y="148" width="100" height="50" rx="4" fill="none" stroke="#96543a" stroke-width="1.5"/>
+    <text class="note-accent" x="174" y="216" text-anchor="middle">k-mer window</text>
+  </g>
+
+  <text class="label" x="56" y="250">FASTQ READS</text>
+  <rect x="56" y="264" width="150" height="14" rx="2" fill="#a9b8b0"/>
+  <rect x="56" y="304" width="112" height="14" rx="2" fill="#718575" opacity="0.72"/>
+  <rect x="56" y="344" width="174" height="14" rx="2" fill="#a9b8b0"/>
+  <rect x="56" y="384" width="128" height="14" rx="2" fill="#718575" opacity="0.5"/>
+
+  <!-- Column 2: k-mer index -->
+  <text class="col" x="300" y="126">K-MER INDEX</text>
+
+  <rect class="panel" x="300" y="152" width="92" height="292" rx="3"/>
+  <rect x="312" y="174" width="44" height="7" rx="2" fill="#718575"/>
+  <rect x="328" y="199" width="30" height="7" rx="2" fill="#718575"/>
+  <rect x="310" y="249" width="58" height="7" rx="2" fill="#718575"/>
+  <rect x="320" y="299" width="38" height="7" rx="2" fill="#718575"/>
+  <rect x="312" y="324" width="50" height="7" rx="2" fill="#718575"/>
+  <rect x="326" y="374" width="34" height="7" rx="2" fill="#718575"/>
+  <rect x="311" y="399" width="48" height="7" rx="2" fill="#718575"/>
+
+  <rect class="panel" x="412" y="152" width="100" height="292" rx="3"/>
+  <rect x="419" y="188" width="86" height="221" fill="url(#dense-grid)"/>
+
+  <!-- Occupied dense cells -->
+  <g>
+    <rect x="434" y="188" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="479" y="188" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="464" y="203" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="419" y="218" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="449" y="218" width="11" height="11" rx="1" fill="#4d5c52"/>
+    <rect x="494" y="218" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="434" y="233" width="11" height="11" rx="1" fill="#4d5c52"/>
+    <rect x="479" y="233" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="449" y="248" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="494" y="248" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="419" y="263" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="464" y="263" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="434" y="278" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="449" y="278" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="479" y="278" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="464" y="293" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="494" y="293" width="11" height="11" rx="1" fill="#d3a58d"/>
+    <rect x="419" y="308" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="449" y="308" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="434" y="323" width="11" height="11" rx="1" fill="#d3a58d"/>
+    <rect x="479" y="323" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="464" y="338" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="494" y="338" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="419" y="353" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="449" y="353" width="11" height="11" rx="1" fill="#4d5c52"/>
+    <rect x="434" y="368" width="11" height="11" rx="1" fill="#718575"/>
+    <rect x="479" y="368" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="464" y="383" width="11" height="11" rx="1" fill="#d3a58d"/>
+    <rect x="494" y="383" width="11" height="11" rx="1" fill="#b87557"/>
+    <rect x="419" y="398" width="11" height="11" rx="1" fill="#a9b8b0"/>
+    <rect x="449" y="398" width="11" height="11" rx="1" fill="#718575"/>
+  </g>
+
+  <text class="label" x="346" y="468" text-anchor="middle">SPARSE</text>
+  <text class="note" x="346" y="488" text-anchor="middle">observed k-mers</text>
+  <text class="label" x="462" y="468" text-anchor="middle">DENSE · 4<tspan baseline-shift="super" font-size="8">k</tspan></text>
+  <text class="note" x="462" y="488" text-anchor="middle">direct lookup</text>
+
+  <!-- Column 3: ranked output -->
+  <text class="col" x="552" y="126">RANKED TSV</text>
+
+  <text class="rank" x="552" y="183">01</text>
+  <rect x="586" y="168" width="122" height="18" rx="2" fill="#b87557"/>
+
+  <text class="rank" x="552" y="239">02</text>
+  <rect x="586" y="224" width="112" height="18" rx="2" fill="#718575"/>
+
+  <text class="rank" x="552" y="295">03</text>
+  <rect x="586" y="280" width="100" height="18" rx="2" fill="#718575" opacity="0.75"/>
+
+  <text class="rank" x="552" y="351">04</text>
+  <rect x="586" y="336" width="88" height="18" rx="2" fill="#a9b8b0"/>
+
+  <text class="rank" x="552" y="407">05</text>
+  <rect x="586" y="392" width="72" height="18" rx="2" fill="#a9b8b0" opacity="0.65"/>
+
+  <!-- Flow connectors -->
+  <path class="flow" d="M262 300 H 290"/>
+  <path class="flow" d="M520 300 H 544"/>
+
+  <line class="rule" x1="56" y1="516" x2="744" y2="516"/>
+  <text class="tag" x="56" y="544">READ · INDEX · COMPARE · RANK</text>
+  <text class="tag" x="744" y="544" text-anchor="end">SPARSE / DENSE · OPENMP</text>
+</svg>
