@@ -690,6 +690,23 @@ svg {
   width: 100%;
 }
 
+.figure--portrait {
+  width: min(100%, 20rem);
+}
+
+.figure--portrait .figure__frame {
+  aspect-ratio: 3 / 4;
+}
+
+.figure--portrait .figure__frame img {
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero .figure--portrait {
+  justify-self: end;
+}
+
 .figure__caption {
   display: flex;
   flex-wrap: wrap;
@@ -790,6 +807,12 @@ svg {
 
 .work-item:nth-child(even) .work-item__media .figure__caption {
   justify-content: flex-start;
+}
+
+@media (min-width: 821px) {
+  .work-item:nth-child(odd) .work-item__media .figure--portrait {
+    margin-inline: auto;
+  }
 }
 
 /* ==========================================================================
@@ -1688,6 +1711,10 @@ svg {
 
   .hero .figure {
     max-width: 34rem;
+  }
+
+  .hero .figure--portrait {
+    justify-self: start;
   }
 
   .split {
